@@ -10,8 +10,22 @@ agents should add no source-control contention.
 
 ## Status
 
-Scaffold only - solution layout and test harness. Scion features arrive in later PRs; the
-approved design lives in the project blueprint ("Scion in C#: a server-centric VCS for agent
+Real and working: the core object model (changesets, SHA-256 content addressing, tree snapshots,
+diff, three-way merge, merge-base, skip-graph), the ASP.NET Core server with 13 HTTP endpoints
+(12 `/rpc/*` plus `/healthz`, mirrored in the OpenAPI document), and the `scn` thin client with
+init, commit, status, log, diff and checkout. 28 feature PRs have landed; the suite
+holds 574 passing tests across four test projects.
+
+Honest gaps, still to build:
+
+- **Bench** — `Scion.Bench` is a scaffold stub; no startup/commit-cost/parallel-contention
+  scenarios yet.
+- **WAL garbage collection** — the changeset log has a manual `Checkpoint()` API, but nothing
+  invokes it: no automatic checkpointing or WAL truncation in the server loop.
+- **CLI merge/rebase** — merge and rebase exist server-side (`/rpc/merge`, `/rpc/rebase`); the
+  `scn` client has no commands over them yet.
+
+The approved design lives in the project blueprint ("Scion in C#: a server-centric VCS for agent
 fleets").
 
 ## Layout
