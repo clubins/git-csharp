@@ -364,7 +364,15 @@ public class ChangesetLogTests
 
         public void Dispose()
         {
-            SqliteConnection.ClearAllPools();
+            // Clear only this database's pool: ClearAllPools() is process-wide and, under
+            // parallel xUnit execution, drops other tests' pooled WAL handles mid-test.
+            var connectionString = new SqliteConnectionStringBuilder
+            {
+                DataSource = DatabasePath,
+                Mode = SqliteOpenMode.ReadWriteCreate,
+            }.ToString();
+            using var probe = new SqliteConnection(connectionString);
+            SqliteConnection.ClearPool(probe);
             System.IO.Directory.Delete(directory, recursive: true);
         }
     }
